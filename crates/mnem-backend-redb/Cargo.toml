@@ -1,0 +1,40 @@
+[package]
+name = "agent-git-backend-redb"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Production embedded-KV backend for agent-git - redb-backed Blockstore and OpHeadsStore."
+categories = ["database"]
+keywords = ["knowledge-graph", "content-addressed", "versioning", "agent-git", "redb"]
+readme = "README.md"
+documentation = "https://docs.rs/agent-git-backend-redb"
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[lints]
+workspace = true
+
+[dependencies]
+agent-git-core = { workspace = true }
+agent-git-ann  = { workspace = true, default-features = false }
+bytes     = { workspace = true }
+redb      = { workspace = true }
+
+[dev-dependencies]
+agent-git-core-testutils = { workspace = true }
+ipld-core           = { workspace = true }
+serde               = { workspace = true, features = ["derive"] }
+# Phase-B1b (PHASE-A-2 bench plan): criterion-driven backend-comparison
+# bench. `harness = false` keeps runtime zero; bench only runs on demand
+# via `cargo bench -p agent-git-backend-redb`.
+criterion           = { workspace = true }
+
+[[bench]]
+name    = "redb_vs_memory"
+harness = false

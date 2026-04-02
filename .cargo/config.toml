@@ -1,0 +1,7 @@
+[alias]
+# Install agent-git globally (~/.cargo/bin/agent-git). Re-run after code changes to update.
+# Usage: cargo install-agent-git
+install-agent-git = "install --path crates/agent-git-cli --features bundled-embedder"
+
+# Same without bundled embedder (bring your own via .agent-git/config.toml).
+install-agent-git-bare = "install --path crates/agent-git-cli"

@@ -1,0 +1,22 @@
+[book]
+authors = ["agent-git contributors"]
+language = "en"
+src = "src"
+title = "agent-git"
+description = "Knowledge-graph substrate. Content-addressed. Hybrid retrieval."
+
+[output.html]
+default-theme = "navy"
+preferred-dark-theme = "navy"
+git-repository-url = "https://github.com/user/agent-git"
+edit-url-template = "https://github.com/user/agent-git/edit/main/docs/{path}"
+site-url = "/agent-git/"
+mathjax-support = true
+
+[output.html.fold]
+enable = true
+level = 1
+
+[output.html.search]
+enable = true
+limit-results = 30

@@ -1,0 +1,108 @@
+//! `agent-git switch <branch>` / `agent-git checkout <branch>`
+//!
+//! Switches the active working position to the tip of a named branch.
+//! agent-git has no working tree, so "checkout" is purely a HEAD update:
+//! `view().heads` is advanced to the commit CID that the branch ref
+//! points at, recorded as a new Op in the op-log.
+//!
+//! # Semantics
+//!
+//! 1. Resolve `refs/heads/<name>` in the current view.
+//! 2. Compare the branch tip to the current `view().heads.first()`.
+//!    - Same CID: print `Already on '<name>'` and exit 0.
+//! 3. Call `ReadonlyRepo::update_heads(tip, author)` to advance HEAD.
+//! 4. Print `switched to branch '<name>'`.
+//!
+//! # Examples
+//!
+//! ```text
+//! agent-git switch main
+//! agent-git checkout feature/oauth
+//! ```
+
+use agent-git_core::HEADS_PREFIX;
+
+use super::*;
+
+/// Arguments for `agent-git switch` / `agent-git checkout`.
+#[derive(clap::Args, Debug)]
+#[command(after_long_help = "\
+Switch the active HEAD to an existing branch.
+
+Examples:
+  agent-git switch main
+  agent-git switch feature/oauth
+  agent-git checkout main
+  agent-git checkout hotfix
+
+Use 'agent-git branch list' to see available branches.
+")]
+pub(crate) struct SwitchArgs {
+    /// Branch name to switch to. Resolved as `refs/heads/<name>`.
+    pub name: String,
+}
+
+pub(crate) fn run(override_path: Option<&Path>, args: SwitchArgs) -> Result<()> {
+    let data_dir = repo::locate_data_dir(override_path)?;
+
+    // Guard: refuse to switch branches while a merge is in progress.
+    if data_dir.join("MERGE_HEAD").exists() {
+        bail!(
+            "you are in the middle of a merge; \
+             run 'agent-git merge --continue' or 'agent-git merge --abort' first"
+        );
+    }
+
+    let cfg = config::load(&data_dir)?;
+    let author = config::author_string(&cfg);
+
+    let r = repo::open_repo(Some(data_dir.as_path()))?;
+
+    let name = &args.name;
+
+    // Build the full ref name: accept bare short name or fully-qualified.
+    let full_ref = if name.starts_with(HEADS_PREFIX) {
+        name.clone()
+    } else {
+        format!("{HEADS_PREFIX}{name}")
+    };
+
+    // Look up the branch ref.
+    let branch_tip = match r.view().refs.get(&full_ref) {
+        Some(RefTarget::Normal { target }) => target.clone(),
+        Some(RefTarget::Conflicted { .. }) => {
+            bail!(
+                "branch '{name}' is in a conflicted state. \
+                 Resolve the conflict before switching."
+            )
+        }
+        None => {
+            bail!(
+                "error: branch '{name}' not found. \
+                 Use 'agent-git branch list' or 'GET /v1/branches' to see available branches."
+            )
+        }
+    };
+
+    // Check if HEAD is already at this branch's tip AND active_branch
+    // already points at this exact ref.  Both conditions must hold for
+    // this to be a true no-op; if the CIDs match but the active_branch
+    // field still names a different ref (e.g. two branches at the same
+    // commit CID), we fall through and update active_branch via
+    // switch_branch so that subsequent commits advance the correct ref.
+    let current_head = r.view().heads.first().cloned();
+    let current_active_ref = r.view().active_branch().map(str::to_string);
+    if current_head.as_ref() == Some(&branch_tip)
+        && current_active_ref.as_deref() == Some(full_ref.as_str())
+    {
+        println!("Already on '{name}'");
+        return Ok(());
+    }
+
+    // Advance HEAD to the branch tip and record the active branch (BUG-38).
+    r.switch_branch(branch_tip, &full_ref, &author)
+        .map_err(anyhow::Error::from)?;
+
+    println!("switched to branch '{name}'");
+    Ok(())
+}

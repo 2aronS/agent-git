@@ -1,0 +1,30 @@
+[package]
+name         = "agent-git-graphrag"
+version.workspace    = true
+edition.workspace    = true
+rust-version.workspace = true
+license.workspace    = true
+authors.workspace    = true
+repository.workspace = true
+homepage.workspace   = true
+
+description = "LLM-free GraphRAG algorithms over agent-git's AdjacencyIndex: Leiden community detection (E1) + extractive summarization, Centroid + MMR (E4)."
+keywords = ["agent-git", "graphrag", "leiden", "summarization", "mmr"]
+categories = ["text-processing"]
+readme = "README.md"
+
+[lints]
+workspace = true
+
+[dependencies]
+agent-git-core = { workspace = true }
+agent-git-embed-providers = { workspace = true }
+# Leiden implementation is self-contained adjacency-list math; petgraph
+# was evaluated as an internal rep but the two-layer BTreeMap form
+# below keeps the crate dependency-free beyond agent-git-core + blake3.
+serde     = { workspace = true, features = ["derive", "std"] }
+blake3    = { workspace = true, features = ["std"] }
+
+[dev-dependencies]
+agent-git-embed-providers = { workspace = true, features = ["mock"] }
+proptest  = { workspace = true }

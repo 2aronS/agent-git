@@ -1,0 +1,49 @@
+{
+  "name": "agent-git-cli",
+  "version": "0.1.6",
+  "description": "Git for knowledge graphs - versioned, content-addressed, embeddable agent memory",
+  "author": "agent-git contributors",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/user/agent-git#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/user/agent-git.git"
+  },
+  "keywords": [
+    "knowledge-graph",
+    "memory",
+    "agent",
+    "rag",
+    "embeddings",
+    "mcp",
+    "ai"
+  ],
+  "bin": {
+    "agent-git": "bin/agent-git.js"
+  },
+  "os": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "files": [
+    "bin/agent-git.js",
+    "scripts/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,16 @@
+[package]
+name = "agent-git-core-testutils"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Shared test fixtures for agent-git-core and downstream crates. Internal use only."
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+agent-git-core = { workspace = true }

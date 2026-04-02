@@ -1,0 +1,157 @@
+[package]
+name = "agent-git-cli"
+description = "Command-line interface for agent-git - Git for AI Agent Knowledge."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+categories = ["command-line-utilities", "database"]
+keywords = ["agent-git", "knowledge-graph", "cli", "vcs"]
+readme = "README.md"
+documentation = "https://docs.rs/agent-git-cli"
+
+[[bin]]
+name = "agent-git"
+path = "src/main.rs"
+
+# docs.rs rendering: the CLI is a binary + tiny library surface (mostly
+# `config`, `commands` helpers exported for integration tests). No
+# optional features on this crate, so the default build is the full API.
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[lints]
+workspace = true
+
+# Bundled-embedder default: the `bundled-embedder` feature opts
+# the CLI into shipping a self-contained dense embedder so first-time
+# users do not have to run `ollama serve` on a separate terminal AND
+# do not have to issue `agent-git config set embed.provider …` before
+# semantic retrieve works. Forwards to `agent-git-embed-providers`'s
+# `onnx-bundled` feature, which uses `ort/download-binaries` so
+# `cargo install` produces a single binary.
+#
+# When the feature is on, `config::resolve_embedder()` falls back to
+# `OnnxConfig { model: "all-MiniLM-L6-v2", … }` whenever the per-
+# repo and user-global configs are silent. The model itself (~92MB)
+# is lazy-downloaded from HuggingFace on first use and cached under
+# `~/.cache/huggingface/hub`.
+#
+# Switching to a custom embedder later: `agent-git config set embed.provider
+# ollama|openai|onnx` (per-repo) or write `~/.agent-git/config.toml`
+# (user-global). Either overrides the bundled fallback.
+[features]
+default = ["bundled-embedder"]
+onnx = ["agent-git-embed-providers/onnx", "agent-git-mcp/onnx"]
+bundled-embedder = ["agent-git-embed-providers/onnx-bundled", "agent-git-mcp/bundled-embedder"]
+# GPU execution-provider variants. Forward to the matching feature on
+# `agent-git-embed-providers` so the CLI ships a self-contained binary that
+# routes inference through CUDA or DirectML when available, with the
+# CPU EP as a runtime fallback. 5-15x speedup on a supported GPU; same
+# vectors as the CPU build (small fp rounding differences only).
+bundled-embedder-cuda = ["agent-git-embed-providers/onnx-bundled-cuda", "agent-git-mcp/bundled-embedder-cuda"]
+bundled-embedder-directml = ["agent-git-embed-providers/onnx-bundled-directml", "agent-git-mcp/bundled-embedder-directml"]
+
+# cargo-binstall metadata: lets `cargo binstall agent-git-cli` fetch the
+# prebuilt archive from the GitHub release instead of compiling from
+# source. The URL template matches the archive names produced by
+# `.github/workflows/release.yml` (`binaries` job).
+# See https://github.com/cargo-bins/cargo-binstall for the spec.
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/agent-git-{ target }.{ archive-format }"
+bin-dir = "agent-git-{ target }/{ bin }{ binary-ext }"
+pkg-fmt = "tgz"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-fmt = "zip"
+
+[dependencies]
+agent-git-core = { workspace = true }
+agent-git-backend-redb = { workspace = true }
+agent-git-transport = { workspace = true, features = ["client"] }
+agent-git-embed-providers = { workspace = true, features = ["mock"] }
+agent-git-rerank-providers = { workspace = true }
+agent-git-llm-providers = { workspace = true }
+agent-git-ner-providers = { workspace = true }
+# Ingest pipeline (Phase-B5c): parses Markdown / text / PDF / chat-JSON
+# sources into Doc + Chunk + Entity subgraphs. Wired here behind the
+# `agent-git ingest` subcommand (Phase-B5d). The `keybert` feature (C3 FIX-3)
+# forwards the statistical KeyBERT adapter so `agent-git ingest --extractor
+# keybert <file>` runs end-to-end against the operator's configured
+# embedder; zero-cost when the flag is absent.
+agent-git-ingest = { workspace = true, features = ["keybert"] }
+# E4 T2: Centroid+MMR extractive summarizer, wired behind the
+# `--summarize` flag on `agent-git retrieve`. Zero-impact without the
+# flag: the crate is only called when `args.summarize` is true.
+agent-git-graphrag = { workspace = true }
+# After v0.2.0 merge: `agent-git mcp serve` subcommand wraps the MCP server
+# library. Default features (`summarize`) bring in embed-providers +
+# graphrag so `agent-git_community_summarize` works in the merged binary.
+agent-git-mcp = { workspace = true, default-features = false, features = ["summarize"] }
+# After v0.2.0 merge: `agent-git http serve` subcommand wraps the HTTP API
+# library. Brings in tokio + axum for the HTTP server runtime.
+agent-git-http = { workspace = true }
+# Direct re-export of axum (used by http::serve's `axum::serve`) since
+# the transitive dep from agent-git-http is not re-exported to top-level.
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio", "matched-path", "multipart"] }
+# `agent-git http serve` needs a multi-thread runtime and the signal/shutdown
+# machinery. Upgrade from the existing `tokio` dep.
+# [tokio dep upgraded below]
+# `init_tracing()` in the http serve module uses tracing_subscriber.
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
+# v1.0 benchmark harness for `agent-git bench`. The crate compiles standalone
+# (path-only dep, no version pin while v1.0 stabilises) and pulls its
+# own dialoguer + indicatif + ureq + sha2 surface; we link by path so
+# the workspace builds cleanly without a release of agent-git-bench yet.
+agent-git-bench = { workspace = true, default-features = false }
+# `info_span` + `info!` in `agent-git ingest`; per-file progress rides the
+# standard tracing subscriber so `RUST_LOG=agent-git_ingest=info` shows it.
+tracing = { workspace = true }
+clap = { version = "4.5", features = ["derive"] }
+# Shell-completion generator: emits bash / zsh / fish / powershell /
+# elvish scripts from the same `Cli` derive that drives the main
+# binary. Small crate, widely used, same release cadence as `clap`.
+clap_complete = "4.5"
+serde = { workspace = true, features = ["derive"] }
+serde_json = "1"
+toml = "1"
+anyhow = "1"
+ipld-core = { workspace = true }
+bytes = { workspace = true }
+# TUI for `agent-git integrate`. Default features off so we avoid the
+# `fuzzy-select` + `console` colour bloat; fall back to plain prompts
+# on dumb terminals. Small, well-maintained, widely used.
+dialoguer = { version = "0.11", default-features = false }
+# Cross-platform home / config-dir detection for `agent-git integrate` host
+# probes and `agent-git doctor`.
+dirs = "6"
+# Used by `agent-git doctor` to probe embedding-provider reachability
+# (`GET {base}/api/tags` on Ollama, `GET /v1/models` on OpenAI).
+# `agent-git-embed-providers` already ships ureq transitively; we re-declare
+# here so this crate builds in isolation (e.g. via `cargo install`).
+ureq = { version = "2.12", default-features = false, features = ["tls"] }
+# Async runtime for the remote-transport verbs (`agent-git fetch` / `push`
+# / `pull`). Single-threaded current-thread runtime is enough: the
+# CLI blocks on a single round-trip, there is no parallel fan-out.
+# Feature set mirrors `agent-git-transport`'s `client` feature so the
+# runtime boundaries line up.
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "net"] }
+# Progress bars for long-running ops: `agent-git reindex` (per-node embed)
+# and `agent-git ingest --recursive` (per-file walk). Detects non-TTY
+# automatically and degrades to no-op output on redirected stdout, so
+# CI logs and shell pipelines stay clean. Default-on, no flag needed.
+indicatif = { version = "0.17", default-features = false }
+
+[dev-dependencies]
+# CLI integration tests: assert_cmd drives the built binary in a
+# temp-dir repo and asserts on stdout + exit code. `tempfile` gives us
+# isolated per-test directories.
+assert_cmd = "2.0"
+tempfile = "3.14"
+# reindex_lift_legacy test: directly manipulates the repo to seed a
+# legacy node and then verifies the sidecar via the Rust API.
+serde_ipld_dagcbor = { workspace = true }
