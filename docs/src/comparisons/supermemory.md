@@ -7,7 +7,7 @@
 
 |                                  | agent-git                        | Supermemory                                           |
 |----------------------------------|-----------------------------|-------------------------------------------------------|
-| License                          | Apache-2.0                  | MIT (repo); cloud product is closed-core              |
+| License                          | Apache-1.0                  | MIT (repo); cloud product is closed-core              |
 | Stars                            | small / pre-launch          | 22,218 (GitHub API, 2026-04-26)                       |
 | Embedded / Server                | embedded                    | hosted cloud; self-host issue (#707) closed without resolution |
 | LLM at ingest                    | no                          | yes (Extractors layer; entity / fact extraction)      |
