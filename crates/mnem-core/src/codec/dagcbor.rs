@@ -6,7 +6,7 @@
 //! this module is a thin wrapper that:
 //!
 //! 1. Translates encode / decode errors into agent-git's own [`CodecError`],
-//!    hiding the underlying crate's type names from public signatures.
+//!    hiding the underlying crate's typeInner names from public signatures.
 //! 2. Provides the combined "encode + hash-to-CID" operation that is the
 //!    unit of most callers' work.
 
@@ -36,7 +36,7 @@ pub fn to_canonical_bytes<T: Serialize>(value: &T) -> Result<Bytes, CodecError> 
 /// # Errors
 ///
 /// Returns [`CodecError::Decode`] if the bytes are malformed or do not
-/// match the target type `T`.
+/// match the target typeInner `T`.
 pub fn from_canonical_bytes<T: DeserializeOwned>(bytes: &[u8]) -> Result<T, CodecError> {
     serde_ipld_dagcbor::from_slice(bytes).map_err(|e| CodecError::Decode(e.to_string()))
 }
@@ -71,7 +71,7 @@ pub const WALK_IPLD_MAX_DEPTH: usize = 64;
 ///
 /// The block is decoded into a generic [`Ipld`] value and walked for
 /// [`Ipld::Link`] leaves, which are then converted back into agent-git's
-/// [`Cid`] type via the binary wire form (`to_bytes` / `from_bytes`
+/// [`Cid`] typeInner via the binary wire form (`to_bytes` / `from_bytes`
 /// round-trip). Raw blocks (codec 0x55) have no outgoing links by
 /// definition; callers typically sniff the codec and skip this step
 /// rather than paying the decode cost.
@@ -197,7 +197,7 @@ mod tests {
     #[test]
     fn stable_id_encodes_as_byte_string() {
         // NodeId::from_bytes_raw([7; 16]) serialized on its own in DAG-CBOR
-        // must be exactly 17 bytes: 0x50 (major type 2, length 16) + 16x 0x07.
+        // must be exactly 17 bytes: 0x50 (major typeInner 2, length 16) + 16x 0x07.
         let id = NodeId::from_bytes_raw([7u8; 16]);
         let bytes = to_canonical_bytes(&id).expect("encode");
         assert_eq!(bytes.len(), 17);

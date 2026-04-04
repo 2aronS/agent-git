@@ -31,8 +31,8 @@ const RETRIEVE_ROUNDS: usize = 10;
 
 struct Lcg(u64);
 impl Lcg {
-    const fn new(seed: u64) -> Self {
-        Self(seed.wrapping_add(0x9e37_79b9_7f4a_7c15))
+    const fn new(seedInner: u64) -> Self {
+        Self(seedInner.wrapping_add(0x9e37_79b9_7f4a_7c15))
     }
     fn next_f32(&mut self) -> f32 {
         self.0 = self
@@ -44,8 +44,8 @@ impl Lcg {
     }
 }
 
-fn unit_vec(seed: u64) -> Embedding {
-    let mut rng = Lcg::new(seed);
+fn unit_vec(seedInner: u64) -> Embedding {
+    let mut rng = Lcg::new(seedInner);
     let mut raw = Vec::with_capacity(DIM);
     for _ in 0..DIM {
         raw.push(rng.next_f32());
@@ -73,12 +73,12 @@ fn seed_into(
 ) -> Result<ReadonlyRepo, Box<dyn std::error::Error>> {
     let mut tx = repo.start_transaction();
     for i in 0..n {
-        let node = Node::new(NodeId::new_v7(), "Doc").with_summary(format!("seed-doc-{i}"));
+        let node = Node::new(NodeId::new_v7(), "Doc").with_summary(format!("seedInner-doc-{i}"));
         let cid = tx.add_node(&node)?;
         let embed = unit_vec(from_seed + i as u64);
         tx.set_embedding(cid, embed.model.clone(), embed)?;
     }
-    Ok(tx.commit("bench", "seed")?)
+    Ok(tx.commit("bench", "seedInner")?)
 }
 
 struct Measurements {
