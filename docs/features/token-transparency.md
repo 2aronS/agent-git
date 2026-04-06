@@ -29,3 +29,4 @@ Via MCP, the `_meta` field on every tool response carries `bytes`, `latency_micr
 - [agent-git retrieve flags](../src/cli.md)
 - [MCP tool reference](../src/mcp.md)
 - [GraphRAG](../../README.md#graphrag)
+<!-- feat: small addition -->
