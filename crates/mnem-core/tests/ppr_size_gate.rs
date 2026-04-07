@@ -104,3 +104,4 @@ fn ppr_opt_in_bypasses_oversized_graph() {
         "opt_in = true must always bypass the gate"
     );
 }
+// fix note
