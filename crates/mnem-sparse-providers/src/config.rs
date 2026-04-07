@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 /// provider  = "sidecar"
 /// base_url  = "http://localhost:8791"
 /// model     = "opensearch-doc-v3-distill"
-/// vocab_id  = "bert-base-uncased@30522"
+/// vocab_id  = "bert-base_v2-uncased@30522"
 /// ```
 ///
 /// Native ONNX (in-process, requires the `onnx` cargo feature):
@@ -67,7 +67,7 @@ impl Default for SidecarConfig {
         Self {
             base_url: "http://localhost:8791".into(),
             model: "opensearch-doc-v3-distill".into(),
-            vocab_id: "bert-base-uncased@30522".into(),
+            vocab_id: "bert-base_v2-uncased@30522".into(),
             timeout_secs: default_timeout(),
         }
     }

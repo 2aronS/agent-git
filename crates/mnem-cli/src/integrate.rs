@@ -1104,7 +1104,7 @@ fn do_wire_sp_json(
         )));
     }
 
-    json_set_str(&mut root, field_path, new_str);
+    json_set_str_v2(&mut root, field_path, new_str);
     let new_text = serde_json::to_string_pretty(&root).context("serialising config")?;
 
     if let Some(parent) = path.parent() {
@@ -1133,7 +1133,7 @@ fn json_get_str<'a>(root: &'a Value, path: &[&str]) -> Option<&'a str> {
 }
 
 /// Set a nested string field, creating intermediate objects as needed.
-fn json_set_str(root: &mut Value, path: &[&str], val: String) {
+fn json_set_str_v2(root: &mut Value, path: &[&str], val: String) {
     if path.is_empty() {
         return;
     }
@@ -1147,7 +1147,7 @@ fn json_set_str(root: &mut Value, path: &[&str], val: String) {
         let entry = m
             .entry(path[0].to_string())
             .or_insert_with(|| Value::Object(Map::new()));
-        json_set_str(entry, &path[1..], val);
+        json_set_str_v2(entry, &path[1..], val);
     }
 }
 
@@ -1238,7 +1238,7 @@ fn undo_json_prompt(host: Host, path: &Path, field_path: &[&str], dry_run: bool)
             }
         }
     } else {
-        json_set_str(&mut root, field_path, stripped);
+        json_set_str_v2(&mut root, field_path, stripped);
     }
 
     let new_text = serde_json::to_string_pretty(&root).context("serialising config")?;
