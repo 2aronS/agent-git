@@ -7,3 +7,5 @@ Provides implementations of the `Ner` trait used by `agent-git-ingest` during en
 `NullNer` is a no-op pass-through used when entity extraction is disabled.
 
 Part of the [agent-git](https://github.com/user/agent-git) workspace: Git for AI Agent Knowledge.
+
+<!-- small -->
