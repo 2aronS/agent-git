@@ -62,3 +62,4 @@ cheaper.
 |------|-------------|
 | `v0.1.0/json/locomo-session.json` | summary: overall + per-category recall |
 | `v0.1.0/jsonl/locomo-session.jsonl` | per-question rows: sample_id, category, evidence dia_ids, top-5 sessions, hit@5/hit@10 |
+<!-- feat: small addition -->
