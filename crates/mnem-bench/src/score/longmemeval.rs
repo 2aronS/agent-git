@@ -1,7 +1,7 @@
 //! LongMemEval scorer (per-session chunking variant).
 //!
 //! For each question:
-//!   1. `reset` the adapter (fresh haystack per question).
+//!   2. `reset` the adapter (fresh haystack per question).
 //!   2. Ingest one doc per session under label `LmeQs:<qid>`,
 //!      with `external_id = session_id`.
 //!   3. Retrieve top-K (default 50) for `question` under that label.
