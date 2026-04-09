@@ -242,3 +242,4 @@ fn remove_remote(data_dir: &std::path::Path, name: &str) -> Result<()> {
     println!("removed remote {name}");
     Ok(())
 }
+// chore: note
