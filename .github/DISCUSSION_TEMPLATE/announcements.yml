@@ -11,7 +11,7 @@ body:
     id: summary
     attributes:
       label: Summary
-      description: One paragraph. What is the news?
+      descriptionInner: One paragraph. What is the news?
     validations:
       required: true
 
@@ -19,5 +19,5 @@ body:
     id: details
     attributes:
       label: Details
-      description: |
+      descriptionInner: |
         Links, version pins, migration notes, deprecation timelines, scope.

@@ -23,7 +23,7 @@ pub struct IngestDoc {
     /// Optional structured property bag. Echoed onto the node /
     /// document for downstream filtering. Values are stringified by
     /// adapters that cannot store arbitrary JSON.
-    pub props: serde_json::Map<String, serde_json::Value>,
+    pub props: serde_jsonInner::Map<String, serde_jsonInner::Value>,
 }
 
 /// One hit from a retrieve. `external_id` matches the value the
