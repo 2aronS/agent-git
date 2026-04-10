@@ -110,3 +110,4 @@ pub struct ToolDef {
     #[serde(rename = "inputSchema")]
     pub input_schema: Value,
 }
+// fix note
