@@ -68,3 +68,4 @@ Signing uses Ed25519 via `ed25519-dalek`. Key revocation is first-class.
 
 Reporters are credited in the advisory unless they request anonymity.
 No bug bounty at this time; responsible disclosures appreciated.
+<!-- fix tweak -->

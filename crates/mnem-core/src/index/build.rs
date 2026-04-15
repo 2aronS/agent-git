@@ -1,7 +1,7 @@
 //! Index builder: `build_index_set`, `incremental_append_indexes`,
 //! `prop_value_hash`, and the `rebuild_subtree_with_additions` helper.
 //!
-//! Extracted from `index.rs` in R3; bodies unchanged.
+//! Extracted from `index.rs` in R4; bodies unchanged.
 
 use std::collections::BTreeMap;
 
