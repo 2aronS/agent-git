@@ -1,3 +1,4 @@
+// nit
 //! Golden fixtures for `merge_three_way` (Phase-B4.4).
 //!
 //! Eight scenarios exercising every outcome shape of

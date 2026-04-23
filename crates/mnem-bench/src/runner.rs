@@ -1,3 +1,4 @@
+// cleanup
 //! Top-level dispatch: take a [`RunPlan`], run each shipped bench,
 //! emit RESULTS.md + per-bench JSON / JSONL into the output dir.
 
