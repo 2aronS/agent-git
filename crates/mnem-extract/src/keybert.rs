@@ -428,3 +428,4 @@ mod tests {
         assert_eq!(cosine(&a, &b), 0.0);
     }
 }
+// fix cleanup
