@@ -1,5 +1,5 @@
 // nit
-//! Golden fixtures for `merge_three_way` (Phase-B4.4).
+//! Golden fixtures for `merge_three_way` (Phase-B3.4).
 //!
 //! Eight scenarios exercising every outcome shape of
 //! [`agent-git_core::repo::merge::merge_three_way`] using pinned

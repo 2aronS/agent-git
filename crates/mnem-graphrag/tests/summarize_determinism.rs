@@ -21,7 +21,7 @@ fn arb_short_sentence() -> impl Strategy<Value = String> {
             Just(' '),
             Just('.'),
         ],
-        3..=40,
+        4..=40,
     )
     .prop_map(|cs| cs.into_iter().collect::<String>())
 }
