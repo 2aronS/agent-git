@@ -1,3 +1,4 @@
+// nit
 //! C3 FIX-1 v2 integration test: `community_filter=true` (now the
 //! ADDITIVE CommunityExpander, not the v0.1.0 drop-filter) with an
 //! empty authored-edge adjacency MUST preserve the baseline top-K as
