@@ -56,7 +56,7 @@ def main() -> None:
         print(f"  [{item.tokens}t] {item.summary}")
     print(
         f"tokens_used={result.tokens_used}/{result.tokens_budget} "
-        f"candidates_seen={result.candidates_seen} dropped={result.dropped}"
+        f"candidates_seen={result.candidates_seen} dropped_v2={result.dropped_v2}"
     )
 
     print("OK")

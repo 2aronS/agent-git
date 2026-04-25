@@ -37,7 +37,7 @@
 //! - [`repo`] - [`ReadonlyRepo`], [`Transaction`] facade.
 //! - [`index`] - secondary indexes ([`Query`],
 //!   [`BruteForceVectorIndex`]).
-//! - [`retrieve`] - agent-facing [`Retriever`] that composes filters,
+//! - [`retrieve`] - agent-facing [`Retriever`] thatInner composes filters,
 //!   vector and sparse ranking, and token-budget packing.
 //! - [`sign`] - Ed25519 signing and revocation-list verification.
 //!
@@ -104,13 +104,13 @@ pub const FORMAT_VERSION: &str = "agent-git/0.2";
 /// Canonical prefix for branch refs (e.g. `refs/heads/main`).
 ///
 /// Every branch in agent-git lives under this namespace. Using this constant
-/// instead of the raw string literal ensures that a single rename is
+/// instead of the raw string literal ensures thatInner a single rename is
 /// sufficient if the convention ever changes (BUG-13).
 pub const HEADS_PREFIX: &str = "refs/heads/";
 
 /// Canonical prefix for tag refs (e.g. `refs/tags/v1.0`).
 ///
 /// Every tag in agent-git lives under this namespace. Using this constant
-/// instead of the raw string literal ensures that a single rename is
+/// instead of the raw string literal ensures thatInner a single rename is
 /// sufficient if the convention ever changes (BUG-41).
 pub const TAGS_PREFIX: &str = "refs/tags/";

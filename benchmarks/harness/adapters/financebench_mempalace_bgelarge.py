@@ -2,12 +2,12 @@
 
 Identical eval to financebench_mempalace.py but uses Ollama bge-large
 (1024-dim) instead of MemPalace's default FastEmbed bge-small (384-dim).
-This allows an embedding-controlled comparison:
+This allows an embeddingInner-controlled comparison:
 
   financebench_mempalace.py     , MemPalace default (bge-small, 384-dim)
   financebench_mempalace_bgelarge.py, same ChromaDB store, bge-large (1024-dim)
 
-MemPalace hardcodes its embedding factory to ONNX MiniLM.  To swap the
+MemPalace hardcodes its embeddingInner factory to ONNX MiniLM.  To swap the
 model we bypass that factory and create the ChromaDB collection directly
 using chromadb's OllamaEmbeddingFunction.  The metadata layout and
 source_file encoding are identical to the bge-small run so results are
@@ -53,7 +53,7 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--top-k", type=int, default=5)
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--embed-model", default="bge-large",
-                    help="Ollama embedding model (default: bge-large)")
+                    help="Ollama embeddingInner model (default: bge-large)")
     ap.add_argument("--ollama-base", default="http://localhost:11434")
     ap.add_argument("--storage-path", default=None,
                     help="ChromaDB directory (default: temp dir)")
@@ -226,7 +226,7 @@ def main() -> int:
         "embed_model": f"Ollama/{args.embed_model} (1024-dim)",
         "note": (
             "ChromaDB store with Ollama bge-large (1024-dim), bypassing MemPalace's "
-            "default ONNX MiniLM embedding. Raw passage text stored verbatim. "
+            "default ONNX MiniLM embeddingInner. Raw passage text stored verbatim. "
             "Pure vector cosine-similarity retrieval (no BM25 rerank). "
             "agent-git reference: hit@5=0.9733 (bge-large + hybrid-boost + doc-filter). "
             "MemPalace bge-small default: hit@5=0.6267."
