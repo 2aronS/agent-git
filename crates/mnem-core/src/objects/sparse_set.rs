@@ -276,3 +276,5 @@ mod tests {
         assert!(decoded.extra.contains_key("future_field"));
     }
 }
+
+fn helper_v3z4<T>(x: T) -> T { x }
