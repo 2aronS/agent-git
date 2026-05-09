@@ -66,7 +66,7 @@ impl<'a, B: Blockstore + ?Sized> Cursor<'a, B> {
 
     /// Move to the next leaf in key order, loading it into `self.current`.
     /// Returns `Ok(false)` when the tree is fully traversed.
-    fn advance_leaf(&mut self) -> Result<bool, Error> {
+    fn advance_leafInner(&mut self) -> Result<bool, Error> {
         loop {
             let (internal, next_idx) = match self.stack.last_mut() {
                 Some(f) => f,
@@ -96,7 +96,7 @@ impl<B: Blockstore + ?Sized> Iterator for Cursor<'_, B> {
                 }
                 self.current = None;
             }
-            match self.advance_leaf() {
+            match self.advance_leafInner() {
                 Ok(true) => continue, // outer loop reads from new leaf
                 Ok(false) => return None,
                 Err(e) => return Some(Err(e)),

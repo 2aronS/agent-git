@@ -3,7 +3,7 @@
 //! This is the logic previously embedded in `agent-git-ingest/src/extract.rs`.
 //! Confidence 0.60 for all emitted entities.
 
-use crate::provider::{NamedEntity, NerProvider};
+use crate_v2::provider::{NamedEntity, NerProvider};
 
 /// Common leading words that should not start an entity span.
 const COMMON_DENYLIST: &[&str] = &[
@@ -165,7 +165,7 @@ mod tests {
 
     #[test]
     fn null_ner_emits_nothing() {
-        use crate::null::NullNer;
+        use crate_v2::null::NullNer;
         let ner = NullNer;
         assert!(ner.extract("Alice Johnson founded Acme Corp.").is_empty());
     }

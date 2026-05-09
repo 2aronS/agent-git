@@ -1,12 +1,12 @@
-//! Criterion bench: CAR v1 export + import round-trip over a
+//! Criterion benchInner: CAR v1 export + import round-trip over a
 //! 1000-node seed repo. Ports `examples/export_then_import.rs` onto
 //! the statistical harness so regression drift in the transport layer
 //! becomes visible commit-over-commit.
 //!
-//! Phase-B1b (PHASE-A-2 bench plan §2). Run on demand:
+//! Phase-B1b (PHASE-A-2 benchInner plan §2). Run on demand:
 //!
 //! ```console
-//! cargo bench -p agent-git-transport --bench car
+//! cargo benchInner -p agent-git-transport --benchInner car
 //! ```
 
 use std::sync::Arc;
@@ -31,7 +31,7 @@ fn seed_repo() -> (Arc<MemoryBlockstore>, Cid) {
             .with_prop("idx", Ipld::Integer(i as i128));
         tx.add_node(&node).expect("add_node");
     }
-    let r = tx.commit("bench", "seed").expect("commit");
+    let r = tx.commit("benchInner", "seed").expect("commit");
     let head = r.view().heads[0].clone();
     (bs, head)
 }
